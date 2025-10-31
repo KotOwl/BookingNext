@@ -1,36 +1,146 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meeting Room Booking App
 
-## Getting Started
+Веб-додаток для бронювання переговорних кімнат з системою ролей та управлінням користувачами.
 
-First, run the development server:
+## Технології
+
+- **Next.js 16** (App Router)
+- **TypeScript**
+- **Tailwind CSS**
+- **Prisma ORM**
+- **PostgreSQL**
+- **JWT** для аутентифікації
+- **bcryptjs** для хешування паролів
+
+## Функціональність
+
+### 1. Аутентифікація
+
+- Реєстрація користувачів (name, email, password)
+- Вхід в систему
+- Збереження стану авторизації через JWT токени
+
+### 2. Управління кімнатами
+
+- Створення переговорних кімнат (назва, опис)
+- Редагування інформації про кімнату
+- Видалення кімнат
+- Перегляд всіх кімнат
+
+### 3. Бронювання
+
+- Створення бронювань для кімнат (дата, час, опис)
+- Редагування бронювань
+- Видалення бронювань
+- Автоматична перевірка на конфлікти часу
+- Перегляд всіх бронювань
+
+### 4. Система ролей
+
+- **Admin**: Може створювати, редагувати та видаляти бронювання, додавати користувачів до кімнат
+- **User**: Може переглядати бронювання та інформацію про кімнати
+- Додавання користувачів до кімнат за email з призначенням ролі
+
+## Встановлення
+
+1. Встановіть залежності:
+
+```bash
+npm install
+```
+
+2. Налаштуйте базу даних:
+   Створіть файл `.env` в корені проєкту:
+
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/booking_db?schema=public"
+JWT_SECRET="your-super-secret-jwt-key-change-this-in-production"
+```
+
+3. Застосуйте міграції:
+
+```bash
+npx prisma migrate dev --name init
+```
+
+4. Генеруйте Prisma Client:
+
+```bash
+npx prisma generate
+```
+
+5. Запустіть сервер розробки:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Відкрийте [http://localhost:3000](http://localhost:3000) в браузері.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Структура проєкту
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+booking_next/
+├── prisma/
+│   └── schema.prisma          # Схема бази даних
+├── src/
+│   ├── app/
+│   │   ├── api/               # API routes
+│   │   │   ├── auth/          # Аутентифікація
+│   │   │   ├── rooms/         # Управління кімнатами
+│   │   │   └── bookings/      # Управління бронюваннями
+│   │   ├── login/             # Сторінка входу/реєстрації
+│   │   ├── rooms/[id]/        # Деталі кімнати
+│   │   └── page.tsx           # Головна сторінка (список кімнат)
+│   ├── components/            # React компоненти
+│   ├── contexts/              # React контексти (AuthContext)
+│   └── lib/                   # Утиліти та допоміжні функції
+│       ├── prisma.ts          # Prisma client
+│       ├── auth.ts            # JWT функції
+│       ├── api.ts             # API client
+│       └── api-helpers.ts     # Допоміжні функції для API
+```
 
-## Learn More
+## API Endpoints
 
-To learn more about Next.js, take a look at the following resources:
+### Аутентифікація
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `POST /api/auth/register` - Реєстрація
+- `POST /api/auth/login` - Вхід
+- `GET /api/auth/me` - Отримати поточного користувача
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Кімнати
 
-## Deploy on Vercel
+- `GET /api/rooms` - Отримати всі кімнати
+- `GET /api/rooms/[id]` - Отримати кімнату за ID
+- `POST /api/rooms` - Створити кімнату
+- `PATCH /api/rooms/[id]` - Оновити кімнату
+- `DELETE /api/rooms/[id]` - Видалити кімнату
+- `POST /api/rooms/[id]/users` - Додати користувача до кімнати
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Бронювання
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `GET /api/bookings?roomId=xxx` - Отримати бронювання (опціонально за roomId)
+- `GET /api/bookings/[id]` - Отримати бронювання за ID
+- `POST /api/bookings` - Створити бронювання
+- `PATCH /api/bookings/[id]` - Оновити бронювання
+- `DELETE /api/bookings/[id]` - Видалити бронювання
+
+## Використання
+
+1. **Реєстрація/Вхід**: Перейдіть на `/login` для реєстрації нового користувача або входу в систему
+
+2. **Створення кімнати**: На головній сторінці натисніть "Create Room" та заповніть форму
+
+3. **Додавання користувачів**: На сторінці кімнати адміністратори можуть додавати користувачів за email з призначенням ролі (Admin/User)
+
+4. **Створення бронювання**: Адміністратори кімнати можуть створювати бронювання, вибравши дату та час. Система автоматично перевіряє конфлікти
+
+5. **Управління**: Адміністратори можуть редагувати та видаляти кімнати та бронювання
+
+## Примітки
+
+- Всі API endpoints потребують JWT токен в заголовку `Authorization: Bearer <token>`
+- Тільки адміністратори кімнати можуть створювати, редагувати та видаляти бронювання
+- Система автоматично перевіряє конфлікти часу при створенні/оновленні бронювань
+- Паролі хешуються за допомогою bcrypt перед збереженням в базу даних
